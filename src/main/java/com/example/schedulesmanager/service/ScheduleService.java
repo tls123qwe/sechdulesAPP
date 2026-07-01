@@ -1,6 +1,8 @@
 package com.example.schedulesmanager.service;
 
-import com.example.schedulesmanager.dto.*;
+import com.example.schedulesmanager.dto.comment.GetCommentResponse;
+import com.example.schedulesmanager.dto.schedule.*;
+import com.example.schedulesmanager.entity.Comment;
 import com.example.schedulesmanager.entity.Schedule;
 import com.example.schedulesmanager.repository.ScheduleRepository;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +16,22 @@ import java.util.List;
 @RequiredArgsConstructor
 
 public class ScheduleService {
+
+    private List<GetCommentResponse> toCommentResponses(List<Comment> comments) {
+        List<GetCommentResponse> responses = new ArrayList<>();
+
+        for (Comment comment : comments) {
+            responses.add(new GetCommentResponse(
+                    comment.getId(),
+                    comment.getContents(),
+                    comment.getWriter(),
+                    comment.getCreatedAt(),
+                    comment.getModifiedAt()
+            ));
+        }
+
+        return responses;
+    }
 
     private final ScheduleRepository scheduleRepository;
 
@@ -42,13 +60,17 @@ public class ScheduleService {
         Schedule schedule = scheduleRepository.findById(id).orElseThrow(
                 () -> new IllegalStateException("없는 일정입니다."));
 
+        List<GetCommentResponse> comments =
+                toCommentResponses(schedule.getComments());
+
         return new GetResponse(
                 schedule.getId(),
                 schedule.getWriter(),
                 schedule.getTitle(),
                 schedule.getContents(),
                 schedule.getCreatedAt(),
-                schedule.getModifiedAt()
+                schedule.getModifiedAt(),
+                comments
         );
     }
 
@@ -57,15 +79,22 @@ public class ScheduleService {
         List<Schedule> schedules = scheduleRepository.findAll();
 
         List<GetResponse> dtos = new ArrayList<>();
+
         for (Schedule schedule : schedules) {
+            List<GetCommentResponse> comments =
+                    toCommentResponses(schedule.getComments());
+
             dtos.add(new GetResponse(
                     schedule.getId(),
                     schedule.getWriter(),
                     schedule.getTitle(),
                     schedule.getContents(),
                     schedule.getCreatedAt(),
-                    schedule.getModifiedAt()));
+                    schedule.getModifiedAt(),
+                    comments
+            ));
         }
+
         return dtos;
     }
 
@@ -74,15 +103,22 @@ public class ScheduleService {
         List<Schedule> schedules = scheduleRepository.findByWriter(writer);
 
         List<GetResponse> dtos = new ArrayList<>();
+
         for (Schedule schedule : schedules) {
+            List<GetCommentResponse> comments =
+                    toCommentResponses(schedule.getComments());
+
             dtos.add(new GetResponse(
                     schedule.getId(),
                     schedule.getWriter(),
                     schedule.getTitle(),
                     schedule.getContents(),
                     schedule.getCreatedAt(),
-                    schedule.getModifiedAt()));
+                    schedule.getModifiedAt(),
+                    comments
+            ));
         }
+
         return dtos;
     }
 
@@ -98,7 +134,8 @@ public class ScheduleService {
         schedule.updateSchedule(
                 request.getWriter(),
                 request.getTitle(),
-                request.getContents());
+                request.getContents(),
+                request.getPassword());
 
         return new UpdateResponse(
                 schedule.getId(),

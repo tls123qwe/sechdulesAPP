@@ -5,7 +5,8 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Entity
@@ -30,9 +31,13 @@ public class Schedule extends LocalTime {
     }
 
 
-    public void updateSchedule(String writer, String title, String contents) {
+    public void updateSchedule(String writer, String title, String contents, String password) {
         this.writer = writer;
         this.title = title;
         this.contents = contents;
+        this.password = password;
     }
+
+    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Comment> comments = new ArrayList<>();
 }

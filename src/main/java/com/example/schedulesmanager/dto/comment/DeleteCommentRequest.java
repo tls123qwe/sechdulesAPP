@@ -1,4 +1,4 @@
-package com.example.schedulesmanager.dto;
+package com.example.schedulesmanager.dto.comment;
 
 import lombok.Getter;
 

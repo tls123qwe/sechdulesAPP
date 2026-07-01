@@ -1,6 +1,6 @@
 package com.example.schedulesmanager.controller;
 
-import com.example.schedulesmanager.dto.*;
+import com.example.schedulesmanager.dto.schedule.*;
 import com.example.schedulesmanager.repository.ScheduleRepository;
 import com.example.schedulesmanager.service.ScheduleService;
 import lombok.RequiredArgsConstructor;
